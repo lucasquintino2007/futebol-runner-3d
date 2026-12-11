@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3d1e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Football Runners — Endless Runner 3D</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="game-root">
+    <!-- Canvas 3D do Three.js -->
+    <canvas id="game-canvas" aria-label="Jogo 3D de corrida infinita de futebol"></canvas>
+
+    <!-- Efeito visual de velocidade / perigo -->
+    <div id="vignette-overlay" aria-hidden="true"></div>
+
+    <!-- HUD durante a partida -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-left">
+        <div class="stat-pill stat-score">
+          <span class="stat-label">PONTOS</span>
+          <span id="hud-score" class="stat-value">0</span>
+        </div>
+        <div class="stat-subrow">
+          <div class="stat-mini">
+            <span id="hud-distance">0 m</span>
+          </div>
+          <div class="stat-mini stat-coins">
+            <span class="coin-dot" aria-hidden="true"></span>
+            <span id="hud-coins">0</span>
+          </div>
+          <div id="hud-multiplier" class="stat-mini stat-mult hidden">x2</div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="active-powerups" class="powerups-bar"></div>
+        <div id="danger-banner" class="danger-banner hidden">ZAGUEIRO NA COLA!</div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-sound" class="icon-btn" type="button" title="Ativar/Silenciar Som" aria-label="Ativar ou silenciar som">
+          <span id="icon-sound">🔊</span>
+        </button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pausar (P ou Esc)" aria-label="Pausar partida">
+          <span>⏸</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tela Inicial -->
+    <section id="screen-start" class="overlay-screen">
+      <div class="card menu-card">
+        <div class="badge-pill">ARCADE 3D • 3 PISTAS</div>
+        <h1 class="game-title">FOOTBALL <span>RUNNERS</span></h1>
+        <p class="game-subtitle">
+          Conduza a bola, drible obstáculos e fuja do zagueiro pelo maior tempo possível
+        </p>
+
+        <div class="records-strip">
+          <div class="record-box">
+            <span class="record-label">PONTUAÇÃO RECORDE</span>
+            <strong id="start-best-score">0</strong>
+          </div>
+          <div class="record-box">
+            <span class="record-label">MOEDAS TOTAIS</span>
+            <strong id="start-total-coins">0</strong>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn-primary" type="button">
+            ⚽ JOGAR AGORA
+          </button>
+          <div class="menu-subactions">
+            <button id="btn-shop" class="btn-gold" type="button">
+              🛒 MERCADO DE TRANSFERÊNCIAS
+            </button>
+            <button id="btn-locker" class="btn-secondary" type="button">
+              👕 VESTIÁRIO
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <h3>💻 Computador</h3>
+            <ul>
+              <li><kbd>A</kbd> / <kbd>←</kbd> e <kbd>D</kbd> / <kbd>→</kbd> Trocar de pista</li>
+              <li><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Espaço</kbd> Pular obstáculos</li>
+              <li><kbd>S</kbd> / <kbd>↓</kbd> Agachar / Dar carrinho</li>
+              <li><kbd>P</kbd> / <kbd>Esc</kbd> Pausar partida</li>
+            </ul>
+          </div>
+          <div class="control-group">
+            <h3>📱 Celular</h3>
+            <ul>
+              <li><strong>Deslizar ⬅️ ➡️</strong> Trocar de pista</li>
+              <li><strong>Deslizar ⬆️</strong> Pular com a bola</li>
+              <li><strong>Deslizar ⬇️</strong> Passar por baixo</li>
+              <li><strong>Botões no topo</strong> Pausar e Som</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="powerup-legend">
+          <span>⚡ <strong>Chuteira Turbo:</strong> Arrancada invencível</span>
+          <span>🧲 <strong>Imã:</strong> Atrai moedas</span>
+          <span>🛡️ <strong>Drible Elástico:</strong> Escudo contra 1 colisão</span>
+          <span>✖️2 <strong>Multiplicador 2x:</strong> Moedas valem o dobro</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela de Pausa -->
+    <section id="screen-pause" class="overlay-screen hidden">
+      <div class="card modal-card">
+        <h2>PARTIDA PAUSADA</h2>
+        <p class="modal-subtitle">Respire fundo antes de voltar para o contra-ataque.</p>
+        <div class="modal-actions">
+          <button id="btn-resume" class="btn-primary" type="button">▶ RETOMAR</button>
+          <button id="btn-restart-pause" class="btn-secondary" type="button">🔄 REINICIAR</button>
+          <button id="btn-sound-pause" class="btn-secondary" type="button">🔊 SOM: LIGADO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela de Game Over -->
+    <section id="screen-gameover" class="overlay-screen hidden">
+      <div class="card modal-card">
+        <div id="new-record-badge" class="badge-pill badge-gold hidden">🏆 NOVA PONTUAÇÃO RECORDE!</div>
+        <h2 class="gameover-title">DESARMADO!</h2>
+        <p id="gameover-reason" class="modal-subtitle">O zagueiro roubou a bola na entrada da área.</p>
+
+        <div class="stats-summary">
+          <div class="summary-item">
+            <span>Pontuação</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="summary-item">
+            <span>Distância</span>
+            <strong id="final-distance">0 m</strong>
+          </div>
+          <div class="summary-item">
+            <span>Moedas</span>
+            <strong id="final-coins">0</strong>
+          </div>
+          <div class="summary-item">
+            <span>Pontuação recorde</span>
+            <strong id="final-best">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-restart" class="btn-primary" type="button">⚽ JOGAR DE NOVO</button>
+          <button id="btn-menu" class="btn-secondary" type="button">🏠 MENU INICIAL</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela do Mercado de Transferências (Loja) -->
+    <section id="screen-shop" class="overlay-screen hidden">
+      <div class="card store-card">
+        <div class="store-topbar">
+          <div class="store-title-wrap">
+            <span class="badge-pill badge-gold">TRANSFERÊNCIAS</span>
+            <h2>MERCADO DE TRANSFERÊNCIAS</h2>
+          </div>
+          <div class="wallet-pill" aria-label="Saldo de moedas">
+            <span class="coin-dot" aria-hidden="true"></span>
+            <span class="wallet-label">MOEDAS:</span>
+            <strong id="shop-coins-balance">0</strong>
+          </div>
+        </div>
+
+        <p id="shop-feedback" class="store-feedback hidden" role="status"></p>
+
+        <div class="store-nav-row">
+          <button id="btn-shop-to-locker" class="btn-secondary btn-compact" type="button">
+            👕 IR PARA O VESTIÁRIO
+          </button>
+          <button id="btn-shop-back" class="btn-secondary btn-compact" type="button">
+            ⬅ VOLTAR AO MENU
+          </button>
+        </div>
+
+        <div class="store-section">
+          <h3 class="store-section-title">⭐ Jogadores</h3>
+          <div id="shop-players-grid" class="store-grid"></div>
+        </div>
+
+        <div class="store-section">
+          <h3 class="store-section-title">🏟️ Estádios</h3>
+          <div id="shop-stadiums-grid" class="store-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela do Vestiário (Inventário e Equipamento) -->
+    <section id="screen-locker" class="overlay-screen hidden">
+      <div class="card store-card">
+        <div class="store-topbar">
+          <div class="store-title-wrap">
+            <span class="badge-pill">SEU ELENCO</span>
+            <h2>VESTIÁRIO</h2>
+          </div>
+          <div class="wallet-pill" aria-label="Saldo de moedas">
+            <span class="coin-dot" aria-hidden="true"></span>
+            <span class="wallet-label">MOEDAS:</span>
+            <strong id="locker-coins-balance">0</strong>
+          </div>
+        </div>
+
+        <p class="modal-subtitle locker-subtitle">
+          Escolha o jogador e o estádio desbloqueados para entrar em campo.
+        </p>
+
+        <div class="store-nav-row">
+          <button id="btn-locker-to-shop" class="btn-gold btn-compact" type="button">
+            🛒 MERCADO DE TRANSFERÊNCIAS
+          </button>
+          <button id="btn-locker-back" class="btn-secondary btn-compact" type="button">
+            ⬅ VOLTAR AO MENU
+          </button>
+        </div>
+
+        <div class="store-section">
+          <h3 class="store-section-title">⚽ Jogadores Desbloqueados</h3>
+          <div id="locker-players-grid" class="store-grid"></div>
+        </div>
+
+        <div class="store-section">
+          <h3 class="store-section-title">🏟️ Estádios Desbloqueados</h3>
+          <div id="locker-stadiums-grid" class="store-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aviso caso Three.js não carregue (ex.: sem internet na primeira abertura) -->
+    <div id="error-banner" class="error-banner hidden" role="alert"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script>
+    if (typeof window.THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r147/three.min.js"><\/script>');
+    }
+  </script>
+  <script src="./src/config.js"></script>
+  <script src="./src/audio.js"></script>
+  <script src="./src/input.js"></script>
+  <script src="./src/textures.js"></script>
+  <script src="./src/world.js"></script>
+  <script src="./src/player.js"></script>
+  <script src="./src/chaser.js"></script>
+  <script src="./src/obstacles.js"></script>
+  <script src="./src/collectibles.js"></script>
+  <script src="./src/game.js"></script>
+  <script src="./src/main.js"></script>
+</body>
+</html>
