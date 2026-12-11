@@ -4,6 +4,8 @@
 
 Jogo 3D do tipo **Endless Runner** (corrida infinita em 3 pistas) com temática de futebol, inspirado na dinâmica arcade de *Subway Surfers* e desenvolvido para rodar **100% direto no navegador** — tanto no **computador** quanto no **celular** — utilizando HTML5, CSS3, JavaScript modular e **Three.js** (`r147`).
 
+**Link para o jogo:** https://lucasquintino2007.github.io/futebol-runner-3d/
+
 ---
 
 ## 🎓 Contexto Acadêmico & Autoria
